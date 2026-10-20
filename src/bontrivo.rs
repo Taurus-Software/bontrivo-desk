@@ -106,6 +106,11 @@ pub fn is_incoming_message_allowed(msg: &Message) -> bool {
                 | Some(misc::Union::RestartRemoteDevice(_))
                 | Some(misc::Union::ElevationRequest(_))
                 | Some(misc::Union::TogglePrivacyMode(_))
+                | Some(misc::Union::SwitchSidesRequest(_))
+                | Some(misc::Union::ChangeResolution(_))
+                | Some(misc::Union::ChangeDisplayResolution(_))
+                | Some(misc::Union::ToggleVirtualDisplay(_))
+                | Some(misc::Union::PluginRequest(_))
         ),
         _ => true,
     }
