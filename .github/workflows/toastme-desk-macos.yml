@@ -146,7 +146,14 @@ jobs:
             codesign --force --timestamp --sign "${{ steps.cert.outputs.identity }}" "${DMG}"
           fi
 
+      - name: Upload signed dmg (before notarization)
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: toastme-desk-macos-arm64-signed
+          path: ${{ env.DMG }}
+
       - name: Notarize and staple
+        timeout-minutes: 200
         if: steps.cert.outputs.identity != '-'
         env:
           API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
@@ -160,7 +167,7 @@ jobs:
           fi
           echo "$API_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
           xcrun notarytool submit "${DMG}" --key "$RUNNER_TEMP/AuthKey.p8" --key-id "$API_KEY_ID" \
-            --issuer "$API_ISSUER_ID" --wait --timeout 60m --output-format json | tee notary.json
+            --issuer "$API_ISSUER_ID" --wait --timeout 180m --output-format json | tee notary.json
           rm -f "$RUNNER_TEMP/AuthKey.p8"
           grep -q '"status" *: *"Accepted"' notary.json || { echo "Notarisierung abgelehnt"; exit 1; }
           xcrun stapler staple "${DMG}"
