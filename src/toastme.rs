@@ -1,4 +1,4 @@
-// BONTRIVO Desk: fixed client configuration and view-only enforcement.
+// ToastMe (Hafenwind Media): fixed client configuration and view-only enforcement.
 //
 // The upstream custom client mechanism (custom.txt) needs a config signed by
 // RustDesk's key, so the settings are compiled in instead. Everything here is
@@ -8,9 +8,8 @@ use base::message_proto::{login_request, message, misc, LoginRequest, Message};
 use serde_json::{json, Map, Value};
 use std::collections::HashMap;
 
-pub const APP_NAME: &str = "BONTRIVODesk";
-pub const DISPLAY_NAME: &str = "BONTRIVO Desk";
-const PERMANENT_PASSWORD: &str = "billstedt";
+pub const APP_NAME: &str = "ToastMe";
+pub const DISPLAY_NAME: &str = "ToastMe";
 
 const OVERRIDE_SETTINGS: &[(&str, &str)] = &[
     ("access-mode", "view"),
@@ -28,8 +27,9 @@ const OVERRIDE_SETTINGS: &[(&str, &str)] = &[
     ("enable-privacy-mode", "N"),
     ("allow-remote-config-modification", "N"),
     ("enable-lan-discovery", "N"),
-    ("approve-mode", "password"),
-    ("verification-method", "use-permanent-password"),
+    // Every viewer has to be accepted on the sharing Mac; there is no shared password.
+    ("approve-mode", "click"),
+    ("verification-method", "use-temporary-password"),
     ("enable-check-update", "N"),
     ("allow-auto-update", "N"),
     ("disable-group-panel", "Y"),
@@ -39,8 +39,6 @@ const OVERRIDE_SETTINGS: &[(&str, &str)] = &[
     ("disable-audio", "Y"),
     ("disable-clipboard", "Y"),
     ("show-remote-cursor", "Y"),
-    ("remove-preset-password-warning", "Y"),
-    ("disable-change-permanent-password", "Y"),
     ("hide-security-settings", "Y"),
     ("hide-network-settings", "Y"),
     ("hide-server-settings", "Y"),
@@ -64,7 +62,6 @@ pub fn client_config() -> HashMap<String, Value> {
         .collect();
     HashMap::from([
         ("app-name".to_owned(), json!(APP_NAME)),
-        ("password".to_owned(), json!(PERMANENT_PASSWORD)),
         ("disable-account".to_owned(), json!("Y")),
         ("disable-ab".to_owned(), json!("Y")),
         ("override-settings".to_owned(), Value::Object(overrides)),

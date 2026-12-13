@@ -2358,7 +2358,7 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 }
 
 pub fn load_custom_client() {
-    apply_custom_client_config(crate::bontrivo::client_config());
+    apply_custom_client_config(crate::toastme::client_config());
 }
 
 #[allow(dead_code)]
@@ -2461,7 +2461,7 @@ pub fn get_dst_align_rgba() -> usize {
 }
 
 pub fn read_custom_client(_config: &str) {
-    apply_custom_client_config(crate::bontrivo::client_config());
+    apply_custom_client_config(crate::toastme::client_config());
 }
 
 #[allow(dead_code)]

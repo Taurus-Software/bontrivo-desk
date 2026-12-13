@@ -966,7 +966,7 @@ class RecentPeerCard extends BasePeerCard {
   @override
   Future<List<MenuEntryBase<String>>> _buildMenuItems(
       BuildContext context) async {
-    // BONTRIVO Desk: screen view only, no favorites/address book/side channels.
+    // ToastMe: screen view only, no favorites/address book/side channels.
     final List<MenuEntryBase<String>> menuItems = [
       _connectAction(context),
     ];

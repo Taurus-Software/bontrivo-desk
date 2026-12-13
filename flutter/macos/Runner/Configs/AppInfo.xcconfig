@@ -5,10 +5,10 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = BONTRIVODesk
+PRODUCT_NAME = ToastMe
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = de.bontrivo.desk
+PRODUCT_BUNDLE_IDENTIFIER = media.hafenwind.toastme.desk
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Hafenwind Media GbR. Based on RustDesk (AGPL-3.0), Copyright © 2026 Purslane Tech Pte. Ltd.

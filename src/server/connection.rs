@@ -2854,7 +2854,7 @@ impl Connection {
             if matches!(msg.union.as_ref(), Some(message::Union::LoginRequest(_))) {
                 return true;
             }
-            if !crate::bontrivo::is_incoming_message_allowed(&msg) {
+            if !crate::toastme::is_incoming_message_allowed(&msg) {
                 return true;
             }
             if let Some(message) = self.authorized_scope_violation(&msg) {
@@ -2875,7 +2875,7 @@ impl Connection {
             if !self.check_id_whitelist().await {
                 return false;
             }
-            if !crate::bontrivo::is_login_allowed(&lr) {
+            if !crate::toastme::is_login_allowed(&lr) {
                 self.send_login_error("No permission").await;
                 sleep(1.).await;
                 return false;

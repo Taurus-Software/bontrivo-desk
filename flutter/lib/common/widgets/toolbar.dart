@@ -458,7 +458,7 @@ List<TTextMenu> toolbarControls(BuildContext context, String id, FFI ffi) {
         connToken: connToken);
   }
 
-  if (!kBontrivoViewOnly && isDefaultConn && isDesktop) {
+  if (!kToastMeViewOnly && isDefaultConn && isDesktop) {
     v.add(
       TTextMenu(
           child: Text(translate('Transfer file')),

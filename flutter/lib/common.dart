@@ -167,17 +167,17 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
   final Color? divider;
 
   static final light = ColorThemeExtension(
-    border: Color(0xFFE4D9C8),
-    border2: Color(0xFFD6C8B3),
+    border: Color(0xFFE5EBF5),
+    border2: Color(0xFFCBD5E1),
     border3: Colors.black26,
-    highlight: Color(0xFFFBDCD1),
-    drag_indicator: Color(0xFF55534C),
+    highlight: Color(0xFFDCE8FB),
+    drag_indicator: Color(0xFF374151),
     shadow: Colors.black,
-    errorBannerBg: Color(0xFFFBDCD1),
-    me: Color(0xFF4E5E1C),
-    toastBg: Color(0xEE20201E),
-    toastText: Color(0xFFFFF4E7),
-    divider: Color(0xFFE4D9C8),
+    errorBannerBg: Color(0xFFDCE8FB),
+    me: Color(0xFF047857),
+    toastBg: Color(0xEE060F1E),
+    toastText: Color(0xFFF7F9FC),
+    divider: Color(0xFFE5EBF5),
   );
 
   static final dark = ColorThemeExtension(
@@ -248,29 +248,29 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
 class MyTheme {
   MyTheme._();
 
-  // BONTRIVO palette
-  static const Color surface = Color(0xFFFFF4E7);
+  // ToastMe palette (Hafenwind CD: navy, blue, gold-ink, teal)
+  static const Color surface = Color(0xFFF7F9FC);
   static const Color surfaceRaised = Color(0xFFFFFFFF);
-  static const Color surfaceSunken = Color(0xFFF6E8D6);
-  static const Color surfaceDark = Color(0xFF20201E);
-  static const Color brand = Color(0xFFE65F3C);
-  static const Color brandInk = Color(0xFFBE4020);
-  static const Color brandSoft = Color(0xFFFBDCD1);
-  static const Color accentGreen = Color(0xFFA3C13A);
-  static const Color accentInk = Color(0xFF4E5E1C);
-  static const Color accentSoft = Color(0xFFEEF3DD);
-  static const Color ink = Color(0xFF20201E);
-  static const Color inkMuted = Color(0xFF55534C);
-  static const Color inkSubtle = Color(0xFF85817A);
-  static const Color onDark = Color(0xFFFFF4E7);
+  static const Color surfaceSunken = Color(0xFFEEF1F6);
+  static const Color surfaceDark = Color(0xFF060F1E);
+  static const Color brand = Color(0xFF0057D9);
+  static const Color brandInk = Color(0xFFA16207);
+  static const Color brandSoft = Color(0xFFDCE8FB);
+  static const Color accentGreen = Color(0xFF00C9A7);
+  static const Color accentInk = Color(0xFF047857);
+  static const Color accentSoft = Color(0xFFE0F7F2);
+  static const Color ink = Color(0xFF060F1E);
+  static const Color inkMuted = Color(0xFF374151);
+  static const Color inkSubtle = Color(0xFF6B7280);
+  static const Color onDark = Color(0xFFF7F9FC);
   static const String fontFamily = 'Montserrat';
 
   static const Color grayBg = surfaceSunken;
   static const Color accent = brand;
-  static const Color accent50 = Color(0x77E65F3C);
-  static const Color accent80 = Color(0xAAE65F3C);
+  static const Color accent50 = Color(0x770057D9);
+  static const Color accent80 = Color(0xAA0057D9);
   static const Color canvasColor = surfaceDark;
-  static const Color border = Color(0xFFE4D9C8);
+  static const Color border = Color(0xFFE5EBF5);
   static const Color idColor = brandInk;
   static const Color darkGray = inkSubtle;
   static const Color cmIdColor = accentInk;
@@ -474,7 +474,7 @@ class MyTheme {
             backgroundColor: MaterialStatePropertyAll(surfaceRaised))),
     colorScheme: ColorScheme.light(
         primary: brand,
-        onPrimary: ink,
+        onPrimary: surfaceRaised,
         secondary: accentGreen,
         onSecondary: ink,
         background: grayBg,

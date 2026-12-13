@@ -1,11 +1,10 @@
-name: BONTRIVO Desk (macOS Apple Silicon)
+name: ToastMe Desk (macOS Apple Silicon)
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - main
-      - master
+      - toastme
 
 env:
   MAC_RUST_VERSION: "1.81"
@@ -13,7 +12,8 @@ env:
   VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
   VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
   VERSION: "1.5.0"
-  APP: "BONTRIVODesk.app"
+  APP: "ToastMe.app"
+  DMG: "ToastMe-1.5.0-arm64.dmg"
 
 jobs:
   generate-bridge:
@@ -90,7 +90,7 @@ jobs:
             exit 1
           fi
 
-      - name: Build BONTRIVO Desk
+      - name: Build ToastMe Desk
         run: |
           MIN_MACOS_VERSION="12.3"
           sed -i -e "s/MACOSX_DEPLOYMENT_TARGET\=[0-9]*.[0-9]*/MACOSX_DEPLOYMENT_TARGET=${MIN_MACOS_VERSION}/" build.py
@@ -99,24 +99,76 @@ jobs:
           sed -i -e "s/MACOSX_DEPLOYMENT_TARGET = [0-9]*.[0-9]*;/MACOSX_DEPLOYMENT_TARGET = ${MIN_MACOS_VERSION};/" flutter/macos/Runner.xcodeproj/project.pbxproj
           ./build.py --flutter --hwcodec --screencapturekit
 
-      # Not notarized: the copied service binary breaks the linker's ad-hoc
-      # signature, so the whole bundle is re-signed ad-hoc.
-      - name: Ad-hoc sign app
+      # Developer ID signing + notarization when the secrets exist,
+      # otherwise an ad-hoc build (opens only via right-click > Open).
+      - name: Import Developer ID certificate
+        id: cert
+        env:
+          P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          P12_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          if [ -z "$P12" ]; then
+            echo "identity=-" >> "$GITHUB_OUTPUT"
+            echo "::warning::Kein Zertifikat hinterlegt: ad-hoc signiert, nicht notarisiert."
+            exit 0
+          fi
+          KEYCHAIN="$RUNNER_TEMP/toastme.keychain-db"
+          KC_PASS="$(openssl rand -hex 16)"
+          echo "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KC_PASS" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KC_PASS" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/cert.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KC_PASS" "$KEYCHAIN" >/dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/cert.p12"
+          ID=$(security find-identity -v -p codesigning "$KEYCHAIN" | grep "Developer ID Application" | head -1 | sed -E 's/.*"(.*)"/\1/')
+          [ -n "$ID" ] || { echo "Kein 'Developer ID Application'-Zertifikat in der .p12 gefunden"; exit 1; }
+          echo "identity=$ID" >> "$GITHUB_OUTPUT"
+
+      - name: Sign app
         run: |
           APP_PATH="./flutter/build/macos/Build/Products/Release/${APP}"
-          codesign --force --deep --sign - --entitlements ./flutter/macos/Runner/Release.entitlements "$APP_PATH"
-          codesign --verify --deep --strict --verbose=2 "$APP_PATH"
-          lipo -archs "$APP_PATH/Contents/MacOS/BONTRIVODesk"
+          bash .github/scripts/sign-macos-app.sh "$APP_PATH" "${{ steps.cert.outputs.identity }}" ./flutter/macos/Runner/Release.entitlements
+          lipo -archs "$APP_PATH/Contents/MacOS/ToastMe"
 
-      - name: Create dmg
+      - name: Create dmg (ToastMe design)
         run: |
+          tiffutil -cathidpicheck res/dmg/background.png res/dmg/background@2x.png -out "$RUNNER_TEMP/background.tiff"
           CREATE_DMG="$(readlink -f "$(command -v create-dmg)")"
           sed -i -e 's/MAXIMUM_UNMOUNTING_ATTEMPTS=3/MAXIMUM_UNMOUNTING_ATTEMPTS=7/' "$CREATE_DMG"
-          create-dmg --volname "BONTRIVO Desk" --icon "${APP}" 200 190 --hide-extension "${APP}" --window-size 800 400 --app-drop-link 600 185 \
-            bontrivo-desk-${{ env.VERSION }}-aarch64.dmg "./flutter/build/macos/Build/Products/Release/${APP}"
+          create-dmg --volname "ToastMe" --volicon ./flutter/macos/Runner/AppIcon.icns \
+            --background "$RUNNER_TEMP/background.tiff" --window-pos 200 120 --window-size 800 400 \
+            --icon-size 128 --text-size 13 --icon "${APP}" 200 190 --hide-extension "${APP}" \
+            --app-drop-link 600 190 --no-internet-enable \
+            "${DMG}" "./flutter/build/macos/Build/Products/Release/${APP}"
+          if [ "${{ steps.cert.outputs.identity }}" != "-" ]; then
+            codesign --force --timestamp --sign "${{ steps.cert.outputs.identity }}" "${DMG}"
+          fi
+
+      - name: Notarize and staple
+        if: steps.cert.outputs.identity != '-'
+        env:
+          API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+        run: |
+          echo "$API_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
+          xcrun notarytool submit "${DMG}" --key "$RUNNER_TEMP/AuthKey.p8" --key-id "$API_KEY_ID" \
+            --issuer "$API_ISSUER_ID" --wait --timeout 60m --output-format json | tee notary.json
+          rm -f "$RUNNER_TEMP/AuthKey.p8"
+          grep -q '"status" *: *"Accepted"' notary.json || { echo "Notarisierung abgelehnt"; exit 1; }
+          xcrun stapler staple "${DMG}"
+          xcrun stapler validate "${DMG}"
+          spctl -a -vvv -t open --context context:primary-signature "${DMG}"
+
+      - name: Checksum
+        run: shasum -a 256 "${DMG}" | tee "${DMG}.sha256"
 
       - name: Upload dmg
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: bontrivo-desk-macos-aarch64
-          path: bontrivo-desk-${{ env.VERSION }}-aarch64.dmg
+          name: toastme-desk-macos-arm64
+          path: |
+            ${{ env.DMG }}
+            ${{ env.DMG }}.sha256

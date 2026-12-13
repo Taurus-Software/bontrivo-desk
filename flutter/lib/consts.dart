@@ -4,8 +4,8 @@ import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:get/get.dart';
 
-// BONTRIVO Desk only shows the remote screen; hides control, chat, voice and file features.
-const bool kBontrivoViewOnly = true;
+// ToastMe only shows the remote screen; hides control, chat, voice and file features.
+const bool kToastMeViewOnly = true;
 
 const int kMaxVirtualDisplayCount = 4;
 const int kAllVirtualDisplay = -1;

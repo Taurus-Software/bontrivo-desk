@@ -527,7 +527,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                     child: Text(translate("Connect")),
                   ),
                 ),
-                if (!kBontrivoViewOnly) ...[
+                if (!kToastMeViewOnly) ...[
                 const SizedBox(width: 8),
                 Container(
                   height: 28.0,

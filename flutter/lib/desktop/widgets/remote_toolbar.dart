@@ -833,7 +833,7 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
       }
     }));
 
-    if (!kBontrivoViewOnly)
+    if (!kToastMeViewOnly)
       toolbarItems.add(
           _ControlMenu(id: widget.id, ffi: widget.ffi, state: widget.state));
     toolbarItems.add(_DisplayMenu(
@@ -842,7 +842,7 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
       state: widget.state,
       setFullscreen: _setFullscreen,
     ));
-    // BONTRIVO Desk is view-only: no keyboard, chat, voice call or recording.
+    // ToastMe is view-only: no keyboard, chat, voice call or recording.
     toolbarItems.add(_CloseMenu(id: widget.id, ffi: widget.ffi));
     final toolbarBorderRadius = BorderRadius.all(Radius.circular(4.0));
     // innerAxis: how the toolbar icons themselves flow.
@@ -1729,13 +1729,13 @@ class _DisplayMenuState extends State<_DisplayMenu> {
         scrollStyle(state, colorScheme),
         imageQuality(),
         codec(),
-        if (!kBontrivoViewOnly && ffi.connType == ConnType.defaultConn)
+        if (!kToastMeViewOnly && ffi.connType == ConnType.defaultConn)
           _ResolutionsMenu(
             id: widget.id,
             ffi: widget.ffi,
             screenAdjustor: _screenAdjustor,
           ),
-        if (!kBontrivoViewOnly &&
+        if (!kToastMeViewOnly &&
             showVirtualDisplayMenu(ffi) &&
             ffi.connType == ConnType.defaultConn)
           _SubmenuButton(
