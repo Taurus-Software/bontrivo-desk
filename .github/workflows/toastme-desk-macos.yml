@@ -153,6 +153,11 @@ jobs:
           API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
         run: |
+          if [ -z "$API_KEY_P8" ] || [ -z "$API_KEY_ID" ] || [ -z "$API_ISSUER_ID" ]; then
+            echo "::warning::APPLE_API_KEY_* fehlen: DMG ist signiert, aber NICHT notarisiert."
+            echo "Signiert, nicht notarisiert. Nicht veroeffentlichen." > NICHT-NOTARISIERT.txt
+            exit 0
+          fi
           echo "$API_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
           xcrun notarytool submit "${DMG}" --key "$RUNNER_TEMP/AuthKey.p8" --key-id "$API_KEY_ID" \
             --issuer "$API_ISSUER_ID" --wait --timeout 60m --output-format json | tee notary.json
@@ -172,3 +177,4 @@ jobs:
           path: |
             ${{ env.DMG }}
             ${{ env.DMG }}.sha256
+            NICHT-NOTARISIERT.txt
